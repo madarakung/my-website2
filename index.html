@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HIS Rollback System Flowchart</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&family=Sarabun:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --primary: #0891b2;
+            --secondary: #0e7490;
+            --accent: #f97316;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 1100px;
+            width: 100%;
+            background: var(--card);
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.05);
+            position: relative;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-family: 'Kanit', sans-serif;
+            color: var(--primary);
+            font-size: 32px;
+            margin: 0;
+        }
+
+        /* START BOXES CONTAINER */
+        .start-scenarios {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 40px;
+            position: sticky;
+            top: 20px;
+            z-index: 100;
+        }
+
+        .start-box {
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            font-family: 'Kanit', sans-serif;
+            font-weight: 600;
+            color: white;
+            box-shadow: 0 10px 15px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+
+        .start-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 20px rgba(0,0,0,0.15);
+            filter: brightness(1.1);
+        }
+
+        .start-box:active {
+            transform: translateY(0);
+        }
+
+        .start-box span { font-size: 14px; font-weight: 400; opacity: 0.9; }
+        .bg-red { background-color: var(--danger); }
+        .bg-pink { background-color: #ec4899; }
+        .bg-purple { background-color: #8b5cf6; }
+
+        /* FLOWCHART STYLES */
+        .flow-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .step-card {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 80px 1fr 280px;
+            gap: 20px;
+            background: #fff;
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 20px;
+            position: relative;
+            scroll-margin-top: 180px; /* Space for sticky header */
+            transition: all 0.5s ease;
+        }
+
+        /* Animation when highlighted */
+        .step-card.highlight-active {
+            animation: highlight-pulse 1.5s ease;
+            border-color: var(--primary);
+            background-color: #f0f9ff;
+        }
+
+        @keyframes highlight-pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(8, 145, 178, 0.4); }
+            50% { transform: scale(1.02); box-shadow: 0 0 0 15px rgba(8, 145, 178, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(8, 145, 178, 0); }
+        }
+
+        .step-card.active-red { border-left: 8px solid var(--danger); }
+        .step-card.active-pink { border-left: 8px solid #ec4899; }
+        .step-card.active-purple { border-left: 8px solid #8b5cf6; }
+
+        .level-number {
+            display: flex; align-items: center; justify-content: center;
+            background: var(--primary); color: white;
+            font-family: 'Kanit', sans-serif; font-weight: 600; font-size: 24px;
+            border-radius: 12px; height: 60px; width: 60px;
+        }
+
+        .step-content h3 { margin: 0; font-family: 'Kanit', sans-serif; font-size: 18px; color: #1e293b; }
+        .step-content p { margin: 5px 0 0; font-size: 14px; color: #64748b; line-height: 1.4; }
+        .responsible { font-size: 13px; font-weight: 700; color: var(--primary); margin-top: 5px; display: block; }
+
+        .example-box {
+            background: #f8fafc; border-radius: 10px; padding: 12px; font-size: 13px;
+            border-left: 4px solid #cbd5e1; display: flex; flex-direction: column; justify-content: center;
+        }
+        .example-box strong { display: block; color: #475569; margin-bottom: 2px; font-size: 11px; text-transform: uppercase; }
+
+        .arrow-down { color: #cbd5e1; font-size: 18px; }
+
+        .footer-note {
+            margin-top: 30px; background: #fff7ed; border: 1px dashed #f97316;
+            padding: 15px; border-radius: 12px; display: flex; gap: 15px; align-items: center;
+        }
+        .footer-note i { font-size: 24px; color: #f97316; }
+        .footer-note p { margin: 0; font-size: 13px; color: #7c2d12; }
+
+        @media (max-width: 850px) {
+            .start-scenarios { grid-template-columns: 1fr; position: relative; top: 0; }
+            .step-card { grid-template-columns: 1fr; text-align: center; }
+            .level-number { margin: 0 auto; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>HIS ROLLBACK FLOW (กรณียกเลิกการตรวจ)</h1>
+        <p>คลิกเลือกสถานะปัจจุบันเพื่อดูขั้นตอนการถอยกระบวนการ</p>
+    </header>
+
+    <!-- STARTING SCENARIOS (Clickable) -->
+    <div class="start-scenarios">
+        <a href="#step-1" class="start-box bg-red" onclick="highlightStep('step-1')">
+            <i class="fa-solid fa-door-open"></i>
+            CASE A: จำหน่ายแล้ว
+            <span>(เริ่มยกเลิกที่ ขั้นตอน 1)</span>
+        </a>
+        <a href="#step-2" class="start-box bg-pink" onclick="highlightStep('step-2')">
+            <i class="fa-solid fa-pills"></i>
+            CASE B: จ่ายยาแล้ว
+            <span>(เริ่มยกเลิกที่ ขั้นตอน 2)</span>
+        </a>
+        <a href="#step-3" class="start-box bg-purple" onclick="highlightStep('step-3')">
+            <i class="fa-solid fa-receipt"></i>
+            CASE C: ชำระเงินแล้ว
+            <span>(เริ่มยกเลิกที่ ขั้นตอน 3)</span>
+        </a>
+    </div>
+
+    <div class="flow-wrapper">
+        
+        <!-- Step 1: Discharge -->
+        <div id="step-1" class="step-card active-red">
+            <div class="level-number" style="background-color: var(--danger);">1</div>
+            <div class="step-content">
+                <h3>ยกเลิกสถานะจำหน่าย (Discharge)</h3>
+                <p>ยกเลิกการจำหน่าย หลังจากนั้นให้แจ้งห้องยา</p>
+                <span class="responsible"><i class="fa-solid fa-user-nurse"></i> แผนก: พยาบาล</span>
+            </div>
+            <!-- <div class="example-box">
+                <strong>Action A:</strong>
+                กดยกเลิก Discharge ในระบบ เพื่อให้สถานะกลับมาเป็น "รอตรวจ/รอจ่ายยา"
+            </div> -->
+        </div>
+
+        <div class="arrow-down"><i class="fa-solid fa-chevron-down"></i></div>
+
+        <!-- Step 2: Pharmacy -->
+        <div id="step-2" class="step-card active-pink">
+            <div class="level-number" style="background-color: #ec4899;">2</div>
+            <div class="step-content">
+                <h3>ยกเลิกรายการจ่ายยา</h3>
+                <p>กดยกเลิกการจ่ายยา/ตรวจสอบยา/จัดยา/Screen ใบสั่งยา หลังจากนั้นให้แจ้งการเงิน</p>
+                <span class="responsible"><i class="fa-solid fa-pills"></i> แผนก: ห้องยา (Pharmacy)</span>
+            </div>
+            <!-- <div class="example-box">
+                <strong>Action B:</strong>
+                ยกเลิกรายการจ่ายยา (Cancel Dispense) เพื่อให้ใบสั่งยาเข้าสู่โหมด "แก้ไข"
+            </div> -->
+        </div>
+
+        <div class="arrow-down"><i class="fa-solid fa-chevron-down"></i></div>
+
+        <!-- Step 3: Finance -->
+        <div id="step-3" class="step-card active-purple">
+            <div class="level-number" style="background-color: #8b5cf6;">3</div>
+            <div class="step-content">
+                <h3>ยกเลิกการรับชำระเงิน</h3>
+                <p>ยกเลิกใบเสร็จ/ใบแจ้งหนี้ หลังจากนั้นแจ้งพยาบาล</p>
+                <span class="responsible"><i class="fa-solid fa-cash-register"></i> แผนก: การเงิน</span>
+            </div>
+            <!-- <div class="example-box">
+                <strong>Action C:</strong>
+                ยกเลิกการรับชำระเงินเพื่อให้ยอดเงินในระบบกลับมาเป็น 0.00 หรือมียอดค้าง
+            </div> -->
+        </div>
+
+        <div class="arrow-down"><i class="fa-solid fa-chevron-down"></i></div>
+
+        <!-- Step 4: Registration -->
+        <div id="step-4" class="step-card">
+            <div class="level-number" style="background-color: #06b6d4;">4</div>
+            <div class="step-content">
+                <h3>ลบค่าหัตการ</h3>
+                <p>ลบค่าหัตการ/ลบ DX แพทย์/ยกเลิกใบสั่งยาและ <strong>ต้องลบชื่อแพทย์</strong> ในช่อง Screening ออก หลังจากนั้นให้กดยกเลิกการตรวจ</p>
+                <span class="responsible"><i class="fa-solid fa-id-card"></i> แผนก: พยาบาล</span>
+            </div>
+            <!-- <div class="example-box">
+                <strong>Update:</strong>
+                เปลี่ยนจากสิทธิชำระเงินเอง เป็นสิทธิเบิกได้ ระบบจะเตรียมคำนวณยอดใหม่
+            </div> -->
+        </div>
+
+        <div class="arrow-down"><i class="fa-solid fa-chevron-down"></i></div>
+
+        <!-- Step 5: Final -->
+        <div id="step-5" class="step-card" style="border-color: var(--success); background-color: #f0fdf4;">
+            <div class="level-number" style="background-color: var(--success);">5</div>
+            <div class="step-content">
+                <h3>ยกเลิกการตรวจ</h3>
+                <!-- <p>ตรวจสอบยอดเงิน<strong>ลงชื่อแพทย์ผู้ตรวจใหม่</strong></p> -->
+                <span class="responsible"><i class="fa-solid fa-check-double"></i> สถานะ: เสร็จสมบูรณ์</span>
+            </div>
+            <!-- <div class="example-box">
+                <strong>Checklist:</strong>
+                ยอดเงินตรงตามสิทธิใหม่ -> มีชื่อแพทย์ผู้ตรวจ -> กด Discharge อีกครั้ง
+            </div> -->
+        </div>
+    </div>
+
+    <div class="footer-note">
+        <i class="fa-solid fa-circle-exclamation"></i>
+        <div>
+            <p><strong>ข้อควรระวัง:</strong> เมื่อได้รับแจ้งว่าจากหน่วยงานก่อนหน้าแล้วให้กด HN เพื่อเข้าหน้าผู้ป่วยคนนั้นเพื่อให้โปรแกรมโหลดค่าใหม่ป้องกันการผิดพลาด</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    function highlightStep(stepId) {
+        // Remove existing highlight
+        const cards = document.querySelectorAll('.step-card');
+        cards.forEach(card => card.classList.remove('highlight-active'));
+        
+        // Add highlight to target card after a short delay to match scroll
+        setTimeout(() => {
+            const targetCard = document.getElementById(stepId);
+            if (targetCard) {
+                targetCard.classList.add('highlight-active');
+            }
+        }, 500);
+    }
+</script>
+
+</body>
+</html>
